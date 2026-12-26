@@ -230,4 +230,20 @@ const got8 = l8.length - before8;
 console.log('  armed:', armed8, ' started:', started8, ' new reps:', got8,
             got8 ? ' time: ' + (l8[0].ms/1000).toFixed(2) + 's (true 6.15s)' : '');
 console.log('  PASS 8:', (armed8 && started8 && got8 === 1 && Math.abs(l8[0].ms - 6150) < 250) ? 'yes' : 'NO');
+
+console.log('\n=== TEST 9: Cancel during countdown stops it ===');
+els.main.handlers.click[0]();
+await flush(); await flush(); await flush();
+run(60);
+els.redo.handlers.click[0]();
+run(400);
+log('after cancel');
+const idle9 = els.stage.dataset.state === 'idle' && els.main.hidden === false;
+els.flip.handlers.click[0]();
+await flush(); await flush(); await flush();
+const stays9 = els.stage.dataset.state === 'idle';
+els.main.handlers.click[0]();
+await flush(); await flush(); await flush();
+const restarts9 = els.stage.dataset.state === 'countdown';
+console.log('  PASS 9:', (idle9 && stays9 && restarts9) ? 'yes' : 'NO');
 })();

@@ -735,13 +735,23 @@ mainBtn.addEventListener('click',function(){
     statusEl.innerHTML='<span class="err">No camera: '+(err&&err.name?err.name:'unavailable')+'</span>';
   });
 });
-redoBtn.addEventListener('click',function(){ calibrate(); });
+function cancelCountdown(){
+  accumulating=false;
+  setState('idle'); show(0);
+  cueText('Cancelled','Tap Start camera when you are ready');
+  statusEl.textContent='Countdown cancelled.';
+  redoBtn.hidden=true; haltBtn.hidden=true;
+  mainBtn.hidden=false; mainBtn.textContent='Start camera';
+}
+redoBtn.addEventListener('click',function(){
+  if(state==='countdown') cancelCountdown(); else calibrate();
+});
 haltBtn.addEventListener('click',function(){ if(state==='running') finish(performance.now()); });
 flipBtn.addEventListener('click',function(){
   facing = facing==='user' ? 'environment' : 'user';
   flipBtn.textContent = facing==='user' ? 'Front' : 'Rear';
   save();
-  if(stream) startCamera().then(function(){ calibrate(); }).catch(function(){});
+  if(stream) startCamera().then(function(){ if(state!=='idle') calibrate(); }).catch(function(){});
 });
 clearBtn.addEventListener('click',function(){ laps=[]; saveLaps(); renderLaps(); });
 [modeEl,sensEl,delayEl,loopEl,beepEl,onmoveEl].forEach(function(el){ el.addEventListener('change',save); });
